@@ -1,0 +1,98 @@
+---
+- name: Install packages for pathnex 
+  hosts: all 
+  become: yes 
+
+  tasks:
+   - name: Install tools
+     yum:
+      name:
+       - git
+       - wget 
+      state: present 
+
+
+
+
+provider "aws" {
+    region = "us-east-1"
+}       
+
+resource "aws_key_pair" "vikki_key" {
+    key_name = joyboy
+    public_key = "ssh-rsa AAA....."
+}
+ resource "aws_instance" "vikki_ec2" {
+    key_name = aws_key_pair.vikki_key.key_name
+    ami = "ami-xxxxx"
+    instance_type = "c6i.8xlarge"
+
+    tags = {
+
+    Name = "vikki_ec2"
+
+    }
+ }
+
+
+ apiVersion: v1 
+ kind: Service
+ metadata: 
+  name: my-Service
+
+spec:
+ type: ClusterIP
+ selector:
+  labels:
+   app: vikki 
+
+ ports:
+ - port: 80
+   target_port: 80
+  
+
+pipeline {
+    agent any 
+    stages{
+        stage('Parellel stage'){
+           parellel {
+              stage('Build') {
+                  steps{
+                sh 'mvn clean compile'
+                  }
+               }
+            stage('test') {
+                steps {
+                    sh 'mvn test'
+                }
+            }
+        }
+
+    }
+  }  
+}
+
+
+
+
+stages:
+ - buil-test 
+
+buil-test:
+ stage: build-test
+ image: maven:3.8.1-jdk-17
+ script:
+  - git clone https://github.com/pathnex/sample-java-app.git 
+  - cd sample-java-app 
+  parallel: 1 
+
+ maven-test:
+  stage: build-test
+  image: 3.8.1-jdk-17
+  scripts:
+   - cd sample-java-app
+   - mvn test 
+
+  parallel: 1
+    
+ 
