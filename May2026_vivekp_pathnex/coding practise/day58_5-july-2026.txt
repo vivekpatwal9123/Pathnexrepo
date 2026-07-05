@@ -1,0 +1,106 @@
+---
+- name: Mangae nginx 
+  hosts: all 
+  become: yes
+  
+  tasks:
+   - name: update config file 
+     copy:
+      src: index.html 
+      dest: /usr/share/nginx/html/index.html 
+     notify: restart Service 
+
+  handlers:
+   - name: Restart nginx 
+     services:
+      name: nginx 
+      state: restarted 
+
+
+provider "aws" {
+    region = "us-east-1"
+
+}
+
+resource "aws_instance" "vikki_ec2" {
+    ami = "ami-xxx"
+    instance_type = "c6a.12xlarge"
+    user_data = << EOF 
+    !#/bin/bash 
+    sudo summ install httpd 
+    systemctl statrt httpd 
+    EOF 
+
+    tags = {
+        Name = "vikki_ec2"
+    }
+}
+
+
+
+
+apiVersion: v1
+kind: Pod 
+metadata:
+ name: pathnex-pod 
+
+spec: 
+ containers: 
+   - name: web 
+     image: nginx 
+     ports:
+      - containerPort: 80 
+     resources :
+       requests:
+        cpu: "500m"
+        memory: "256i"
+
+       limits:
+         cpu: "800m"
+         memory: "500i"
+
+
+
+pipeline {
+    agent any 
+    environment {
+        INSTITUTE_NAME = "pathnex"
+
+    }
+    stages {
+        stage('Checkout') {
+            steps {
+                git url: 'https://github.com/pathnex/sample-java-app.git'
+            }
+        }
+        stage('Print') {
+            steps {
+                sh'echo "welcome to $INSTITUTE_NAME devops training"'
+            }
+        }
+        stage('Build') {
+            steps {
+                sh 'mvn clean package -Dinstitute.name=$INTITUTE_NAME'
+            }
+        }
+    }
+}         
+
+
+
+
+
+stages:
+ - build 
+
+variables:
+ INSTITUE_NAME = "pathnex"
+
+Build:
+ stage: build 
+ image: maven:3.8.1-jdk-17
+ script: 
+  - git clone https://github.com/pathnex/sample-java-app.git
+  - cd sample-java-app 
+  - echo " welcome to $INSTITUE_NAME devops training"
+  - mvn clean package -Dinstitute.name=$INSTITUTE_NAME 
