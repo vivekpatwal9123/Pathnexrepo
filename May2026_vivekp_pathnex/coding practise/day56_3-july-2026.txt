@@ -1,0 +1,124 @@
+---
+- name: Create Pathnex user 
+  hosts: all
+  become: yes 
+
+  tasks:
+   - name: create user 
+     user:
+      name: Pathnex 
+      shell: /bin/bash 
+
+
+provider "aws" {
+    region = "us-east-1"
+}      
+
+resource "aws_security_grpup" "sg_1" {
+    name = "sg_1"
+    vpc_id = aws_vpc.pathnex_vpc.id 
+    description = "this for practise"
+
+    igress {
+        from_port  = 22
+        to_port = 22
+        protocol = "tcp"
+        cidr_block = ["0.0.0.0/0"]
+
+    }
+}
+resource "aws_instance" "Pathexec2" {
+    ami = "ami-xxxxxxxxxxx"
+    instance_type = "r6i.4xlarge"
+    vpc_security_group_ids  = [aws_security_group.sg_1.id]
+
+    tags = {
+        Name = "pathnexec2"
+    }
+}
+
+
+
+
+apiVersion: v1 
+kind: Pod 
+metadata:
+ name: pathnex-env-pod
+spec:
+ containers:
+  - nmae: web 
+    imgae: nginx 
+    env:
+     - name: APP_ENV 
+       value: "production" 
+
+
+#!/bin/bash 
+FILE = "/tmp/pathnex.txt"
+
+if [[ -f "$FILE" ]];  then 
+ echo "file exist"
+
+else 
+ echo "file does not exist"
+ fi 
+
+
+pipeline {
+    agent any 
+    tools {
+        nodejs 'NodeJS-16'
+
+    }
+    stages {
+        stage('Checkout') {
+            steps {
+                git url: 'https://github.com/pathnex/sample-java-app.git'
+            }
+        }
+        stage('Install Dependencies') {
+            steps {
+                sh 'nmp install'
+            }
+        }
+        stage('Run Tests') {
+            steps {
+                sh 'npm test'
+            }
+        }
+        stage('build') {
+            steps {
+                sh 'npm run build'
+            }
+        }
+    }
+} 
+
+
+stages:
+ - install 
+ - test 
+ - build 
+
+node-install:
+ stage: install 
+ image: node:16
+ script:
+  - git clone htpps://github.com/pathnex/sample-node-app.git
+  - cd sample-node-app
+  - npm install 
+node-test:
+ stage: test 
+ image: node:16 
+ script:
+  - cd sample-node-app 
+  - npm test 
+
+
+node-build:
+ stage: build 
+ image: node:16
+ script:
+  - cd sample-node-app
+  - npm run 
+  
