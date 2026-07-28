@@ -1,0 +1,112 @@
+---
+- name: Install MariaDB for Pathnex 
+  hosts: all 
+  become: yes 
+
+  tasks:
+   - name: Install mariadb 
+     yum:
+      name: mariadb-server 
+      state: present 
+
+   - name: Service start
+     service:
+      name: mariabd 
+      state: started
+      enabled: yes 
+
+
+
+ resource "aws_instance" "PathnexServer" {
+  ami           = "ami-0abcd1234abcd1234"
+  instance_type = "r5.2xlarge"
+
+  tags = {
+    Name = "Pathnex-Output-EC2"
+  }
+}
+
+
+
+output "public_ip" {
+    value = aws_instance.Pathnexserver.public_ip 
+
+}
+
+
+
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pathnex-sidecar
+spec:
+  containers:
+    - name: main
+      image: nginx
+    - name: sidecar
+      image: busybox
+      command: ["sh", "-c", "echo Sidecar running; sleep 3600"] 
+
+
+
+
+#!/bin/bash 
+greet() {
+    echo "welcome to pathnex devops training" 
+
+}
+greet 
+
+
+
+pipeline {
+    agent any 
+    environment {
+        INSTITUTE_NAME = "Pathnex"
+
+    }
+     stages {
+        stage('Checkout') {
+            steps {
+                git url: 'https://github.com/Pathnex/sample-java-app.git'
+            }
+        }
+        stage('Build') {
+            steps {
+                sh 'mvn clean package'
+            }
+        }
+    }
+    post {
+        success {
+            mail to: 'team@pathnex.com',
+               subject: "SUCCESS: buil $#{env.build_number}",
+               body: "build completed successfully for $INSTITUTE_NAME"
+        }
+        failure {
+            mail to: 'team@pathnex.com',
+               subject: "Failure: build#${env.build_number}",
+               body: "build failed to $INSTITUTE_NAME 
+
+        }
+    }
+}
+
+
+
+stages:
+ - build 
+
+build:
+ stage: build 
+ image: maven:3.8.1-jdk-17
+ script:
+    - git clone https://github.com/Pathnex/sample-java-app.git
+    - cd sample-java-app
+    - mvn clean package
+ after_script:
+  - echo " sending notification email to team@pathnex.com" 
+
+
+  
+     
