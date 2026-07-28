@@ -31,7 +31,7 @@ spec:
   - from:
    - podSelector:
        matchLabels:
-         app: pathnex-db 
+         app: pathnex-bd
 
          
 docker save -o pathnex-nginx.tar pathnex-nginx 
