@@ -127,4 +127,4 @@ build:
  script:
   - git clone 
   - cd sample-java-app
-  - mvn clean package  
+  - mvn clean package    
