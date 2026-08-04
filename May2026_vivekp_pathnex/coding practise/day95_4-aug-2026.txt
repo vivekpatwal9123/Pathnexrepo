@@ -1,0 +1,100 @@
+
+pipeline {
+    agent any 
+    stages {
+        stage('Build') {
+            steps {
+                echo 'building project '
+            }
+        }
+        stage('Test') {
+            steps {
+                echo 'Running tests'
+            }
+        }
+        stage('Deploy') {
+            steps {
+                echo 'Deploying application'
+            }
+        }
+
+    }
+}
+
+
+
+
+stages:
+ - build
+ - tests
+ - deploy 
+
+build:
+ stage: build 
+ script:
+  - echo "deploying app"
+
+test:
+ stage: tests
+ script:
+  - echo "running tests"
+
+deploy:
+  stage: deploy
+  scripts:
+   - echo "deploy app"
+
+
+
+---
+- name: Install and configure nhinx 
+  hosts: all 
+  become: yes 
+
+  tasks:
+   - name: install nginx 
+     yum:
+      name: nginx 
+      state: present 
+
+
+   - name: configure nginx 
+     template:
+       src: nginx.config 
+       destination: /etc/nginx/nginx.config
+
+   - name: start service 
+     service:
+      name: nginx 
+      state: started 
+      enabled: yes 
+
+
+resource "aws_security_group" "ex" {
+    name = "ex_sg"
+    description = "allow SSH"
+
+    ingress {
+        from_port = 22
+        to_port = 22
+        protocol = tcp
+        cidr_blocks = ["0.0.0.0/0"]
+
+    }
+    egress {
+        from_port = 0
+        to_port = 0
+        protocol = "tcp"
+        cidr_blocks = ["0.0.0.0/0"]
+
+    }
+
+
+}                     
+
+FROM ubuntu:22.04
+RUN apt update && apt install apache2 -y 
+RUN echo "hello pathnex > /var/ww/html/index.html
+CMD ["apachectl", "-D", "FOREGROUND"]
+
+/var/ww/html
