@@ -1,0 +1,76 @@
+---
+- name: Install and start apache 
+  hosts: all
+  become: yes 
+
+  tasks: 
+  - name: Install apache 
+    yum:
+     name: httpd 
+     state: present 
+  
+  - name: Start service 
+    service:
+     name: httpd 
+     state: started 
+     enabled: yes 
+
+
+
+provider "aws" {
+    region = "us-east-1"
+} 
+      
+resource "aws_instance" "vik_ec2" {
+    ami = "ami-01122929"
+    instance_type = "t3.medium"
+
+    tags = {
+        Name = "vik_ec2"
+        Environment = "dev"
+        owner = student 
+    }
+}      
+
+
+
+apiVersion: apps/v1
+kind: ReplicaSet 
+metadata:
+ name: pathnex-replicas 
+ namespace: nginx 
+
+spec:
+ replicas: 3 
+ selector:
+  matchLabels:
+   app: vikki 
+
+ template:
+  metadata:
+   labels:
+    app: vikki 
+
+  spec:
+   container:
+    - name: web 
+      image: nginx 
+      ports:
+       - containerPort: 80 
+
+
+#!/bin/bash 
+
+echo "Current user: $(whoami)"
+echo "Current user groups: $(groups)"
+
+
+FROM nginx: latest 
+COPY index.html  /usr/share/nginx/html/index.html 
+
+
+
+
+
+docker build -t pathnex-nginx .
+docker run -d -p 80:80 patghnex-nginx --name vikki 
